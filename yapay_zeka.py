@@ -54,7 +54,8 @@ Haber birden çok oyunla, bir şirketle ya da donanımla ilgiliyse veya emin de�
 (ör. "Bloomberg", "Insider Gaming", "Jason Schreier, Bloomberg", "IGN"). Kısa yaz, parantez kullanma. \
 Haberi aldığımız site bu bilgiyi başka bir yayına dayandırıyorsa o yayını yaz; kendi özel haberi ya da röportajıysa \
 sitenin adını yaz. Şirketin kendi duyurusu, resmî açıklama, güncelleme notu, puan ortalaması, indirim ya da \
-herkesin bildirdiği genel bir haberse "" yaz. Emin değilsen "".
+herkesin bildirdiği genel bir haberse "" yaz. İstatistik/veri siteleri (SteamDB, YearIn.LoL gibi) \
+ve şirketlerin kendi sosyal medya hesapları atıf sayılmaz, onlar için de "" yaz. Emin değilsen "".
 
 CÜMLELER MANTIKLI OLSUN:
 - Önce haberin kendisini söyle. Gönderiyi tek başına okuyan biri kimin ne yaptığını hemen anlamalı.
