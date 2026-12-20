@@ -117,7 +117,7 @@ def db() -> sqlite3.Connection:
     baglanti.executescript(SEMA)
     # Eski hafıza dosyalarında sonradan eklenen sütun yoktur
     sutunlar = {s["name"] for s in baglanti.execute("PRAGMA table_info(haberler)")}
-    for ad, tur in (("oyun", "TEXT"), ("fragman", "INTEGER DEFAULT 0")):
+    for ad, tur in (("oyun", "TEXT"), ("fragman", "INTEGER DEFAULT 0"), ("gorsel", "TEXT")):
         if ad not in sutunlar:
             baglanti.execute(f"ALTER TABLE haberler ADD COLUMN {ad} {tur}")
             baglanti.commit()

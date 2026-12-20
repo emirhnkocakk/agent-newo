@@ -69,8 +69,9 @@ def kaynaklari_tara(con, ayar) -> int:
         yeni = 0
         for h in haberler:
             imlec = con.execute(
-                "INSERT OR IGNORE INTO haberler(url, kaynak, baslik_orj, aciklama_orj, yayin, bulunma, durum) "
-                "VALUES(?,?,?,?,?,?,?)", (h["url"], ad, h["baslik"], h["aciklama"], h["yayin"], an, durum))
+                "INSERT OR IGNORE INTO haberler(url, kaynak, baslik_orj, aciklama_orj, yayin, bulunma, durum, gorsel) "
+                "VALUES(?,?,?,?,?,?,?,?)",
+                (h["url"], ad, h["baslik"], h["aciklama"], h["yayin"], an, durum, h.get("gorsel")))
             yeni += imlec.rowcount
         con.commit()
         if ilk_kez:
@@ -210,8 +211,12 @@ def telegrama_gonder(con, ayar) -> int:
     sayi = 0
     for r in con.execute("SELECT * FROM haberler WHERE durum='islendi' AND telegram=0 ORDER BY id").fetchall():
         video = fragman.haber_fragmani(r["oyun"], ayar) if r["fragman"] else None
+        resim = gorsel.haber_gorseli(r["oyun"])
+        kapak = None
+        if not resim and (ayar.get("gorsel") or {}).get("haber_kapagi", True):
+            kapak = gorsel.kapak_gorseli(r["url"], r["gorsel"])
         try:
-            tg.haber_gonder(dict(r), gorsel.haber_gorseli(r["oyun"]), video)
+            tg.haber_gonder(dict(r), resim, video, kapak)
         except Exception as e:
             log.error("Telegram'a gönderilemedi (%s): %s", r["url"], e)
             break

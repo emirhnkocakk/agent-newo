@@ -97,6 +97,23 @@ def belge_gonder(dosya, aciklama: str = "") -> None:
     raise RuntimeError("Telegram: çok fazla bekleme isteği")
 
 
+def _foto_yukle(jpeg: bytes, aciklama: str, butonlar: list[list[dict]]) -> None:
+    """İndirilmiş bir görseli (adresi değil, dosyanın kendisini) fotoğraf mesajı olarak gönderir."""
+    for deneme in range(4):
+        r = requests.post(API.format(token=gizli("TELEGRAM_BOT_TOKEN"), metot="sendPhoto"),
+                          data={"chat_id": gizli("TELEGRAM_CHAT_ID"), "caption": aciklama, "parse_mode": "HTML",
+                                "reply_markup": json.dumps({"inline_keyboard": butonlar})},
+                          files={"photo": ("kapak.jpg", jpeg, "image/jpeg")}, timeout=60)
+        if r.status_code == 429:
+            time.sleep(int(r.json().get("parameters", {}).get("retry_after", 5)) + 1)
+            continue
+        sonuc = r.json()
+        if not sonuc.get("ok"):
+            raise RuntimeError(f"Telegram hatası: {sonuc.get('description')}")
+        return
+    raise RuntimeError("Telegram: çok fazla bekleme isteği")
+
+
 def _video_gonder(dosya, aciklama: str, butonlar: list[list[dict]]) -> None:
     token = gizli("TELEGRAM_BOT_TOKEN")
     for deneme in range(4):
@@ -116,24 +133,25 @@ def _video_gonder(dosya, aciklama: str, butonlar: list[list[dict]]) -> None:
     raise RuntimeError("Telegram: çok fazla bekleme isteği")
 
 
-def haber_gonder(h: dict, gorsel: str | None = None, video=None) -> str:
+def haber_gonder(h: dict, gorsel: str | None = None, video=None, kapak: tuple[str, bytes] | None = None) -> str:
     """Haberi X taslağıyla gönderir: fragman varsa video, yoksa görsel, o da yoksa yazı olarak.
+    gorsel: Steam görselinin adresi; kapak: Steam'de yoksa haber sitesinin kapak görseli (adres, jpeg).
 
     Nasıl gönderildiğini döndürür: "video", "gorsel" ya da "yazi"."""
     def e(s): return html.escape(s or "", quote=False)
     tam = tweet_kaynakli(h["tweet"], h["kaynak"])  # X'e link gitmez, sadece kaynağın adı gider
     ozet = h["ozet"] or ""
 
-    def metin(ozet_siniri: int) -> str:
+    def metin(ozet_siniri: int, kaynak_notu: str = "") -> str:
         kisa = ozet if len(ozet) <= ozet_siniri else ozet[:max(0, ozet_siniri - 1)].rstrip() + "…"
         return (f"📰 <b>{e(h['baslik'])}</b>\n"
-                f"<i>Kaynak: {e(h['kaynak'])}</i>\n\n"
+                f"<i>Kaynak: {e(h['kaynak'])}{kaynak_notu}</i>\n\n"
                 f"{e(kisa)}\n\n"
                 f"✍️ <b>X taslağı:</b>\n{e(tam)}")
 
     butonlar = paylas_satiri() + [[{"text": "𝕏'te aç", "url": x_paylas_linki(tam)},
                                    {"text": "Habere git", "url": h["url"]}]]
-    if gorsel or video:
+    if gorsel or video or kapak:
         # Medya altı yazı en fazla 1024 karakter: yer kalmazsa özet kısalır, X taslağı kısalmaz
         kalan = 950 - len(h["baslik"] or "") - len(h["kaynak"] or "") - len(tam)
         if kalan >= 0 and video:
@@ -152,6 +170,14 @@ def haber_gonder(h: dict, gorsel: str | None = None, video=None) -> str:
                 return "gorsel"
             except RuntimeError as hata:  # Telegram görseli kabul etmedi: haber görselsiz gitsin
                 log.warning("Görsel gönderilemedi, haber görselsiz gönderiliyor: %s", hata)
+        if kalan >= 40 and kapak and not gorsel:
+            try:
+                _foto_yukle(kapak[1], metin(kalan - 40, " · 🖼️ Görsel: haber sitesi"),
+                            butonlar + [[{"text": "Görseli tam boy aç", "url": kapak[0]}]])
+                time.sleep(1.2)
+                return "gorsel"
+            except (RuntimeError, requests.RequestException) as hata:
+                log.warning("Kapak görseli gönderilemedi, haber görselsiz gönderiliyor: %s", hata)
     mesaj_gonder(metin(1500), butonlar)
     return "yazi"
 

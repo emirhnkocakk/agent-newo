@@ -5,7 +5,7 @@
 Newo şunları yapar:
 
 - **Her saat** 12 oyun haber kaynağını ve SteamCharts'ı tarar. (Listede 13. kaynak olarak GameGPU da var ama site otomatik okumayı engellediği için kapalıdır.)
-- Her yeni oyun haberini **Türkçe başlık, özet ve X taslağı** ile **anında Telegram'a** gönderir. Haber Steam'deki bir oyunla ilgiliyse oyunun resmî görseli de mesaja eklenir; bulunamazsa haber görselsiz gelir. Yeni fragman haberlerine, oyunun Steam'e son 4 günde yüklenmiş resmî fragmanı video olarak eklenir (en fazla 2 dk 18 sn, 720p). Mesajdaki **"𝕏'te aç"** butonuna dokununca X, metin dolu açılır. Gönder'e siz basarsınız, ücret yoktur. Gönderinin sonunda kaynağın adı yazar, örneğin (📰 PC Gamer).
+- Her yeni oyun haberini **Türkçe başlık, özet ve X taslağı** ile **anında Telegram'a** gönderir. Haber Steam'deki bir oyunla ilgiliyse oyunun resmî görseli de mesaja eklenir; Steam'de bulunamazsa haber sitesinin kapak görseli kullanılır (mesajda "Görsel: haber sitesi" yazar; `ayarlar.yaml` içindeki `haber_kapagi: false` bunu kapatır). Yeni fragman haberlerine, oyunun Steam'e son 4 günde yüklenmiş resmî fragmanı video olarak eklenir (en fazla 2 dk 18 sn, 720p). Mesajdaki **"𝕏'te aç"** butonuna dokununca X, metin dolu açılır. Gönder'e siz basarsınız, ücret yoktur. Gönderinin sonunda kaynağın adı yazar, örneğin (📰 PC Gamer).
 - Steam'de normal dışı bir hareket olduğunda (ani oyuncu patlaması, listeye yeni giren oyun) anında haber verir.
 - **09:00, 12:00 ve 20:30'da** o dönemin haberlerini **Word raporu** olarak e-postanıza gönderir.
 - **Her sabah** (07:30–11:00 arasındaki ilk çalışmada, haberlerden önce) Telegram'a görselli, kısa bir **günaydın gönderisi** yollar.

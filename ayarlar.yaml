@@ -45,6 +45,10 @@ steam:
   min_oyuncu: 2000              # ve en az bu kadar anlık oyuncu
   ayni_oyun_tekrar_uyari_saat: 72   # aynı oyun için en erken kaç saat sonra tekrar uyarsın
 
+# Haber görseli: önce oyunun Steam'deki resmî görseli kullanılır.
+gorsel:
+  haber_kapagi: true       # Steam'de yoksa haber sitesinin kapak görseli kullanılsın (false: görselsiz gider)
+
 # Etkileşim gönderisi: bir oyun görseli + takipçilere soru ("Bu akşam ne oynuyorsunuz?" gibi)
 # Oyun, SteamCharts'ta en çok oynanan / yükselen oyunlardan rastgele seçilir, soruyu Claude yazar.
 etkilesim:

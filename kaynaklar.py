@@ -85,6 +85,8 @@ def rss_oku(url: str, icerik: bytes | None = None) -> list[dict]:
             "url": url_normal(link),
             "baslik": _temiz(g.get("title")),
             "aciklama": _temiz(g.get("summary"))[:1500],
+            "gorsel": next((m["url"] for m in g.get("media_content") or []
+                            if m.get("url") and "video" not in (m.get("type") or m.get("medium") or "")), None),
             "yayin": yayin.strftime("%Y-%m-%d %H:%M:%S") if yayin else None,
         })
     return haberler
