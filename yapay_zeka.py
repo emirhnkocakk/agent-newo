@@ -19,7 +19,7 @@ oyunu bence", dilek listesi, sıralama listesi, nostalji ya da tarihçe yazısı
 - "rehber": Nasıl yapılır, nerede bulunur, en iyi build, kod listesi, ipucu.
 - "alisveris": Hediye önerisi, ürün karşılaştırması, satın alma listesi, stok takibi, toplu indirim listesi, canlı blog.
 - "alakasiz": Oyunla ilgisi olmayan film, dizi, teknoloji, magazin, spor.
-"haber" değilse olay/baslik/ozet/tweet/oyun için boş metin, etiketler için boş liste yaz.
+"haber" değilse olay/baslik/ozet/oyun için boş metin, tweet ve etiketler için boş liste yaz.
 
 2. "olay": Yazmaya başlamadan önce kendine not: kim, ne yaptı, neden önemli? Tek düz cümle, sadece metinde yazanlar. \
 Başlık, özet ve tweet bu olayı anlatacak; yan ayrıntıları değil.
@@ -28,7 +28,14 @@ Başlık, özet ve tweet bu olayı anlatacak; yan ayrıntıları değil.
 
 4. "ozet": 2-3 cümlelik Türkçe özet.
 
-5. "tweet": X gönderisi. 1-2 kısa cümle, en fazla 200 karakter. Hashtag, link ve haberi aldığımız sitenin adını \
+5. "tweet": X gönderisi, satırlarının listesi olarak. Toplam en fazla 200 karakter. Okur telefonda göz gezdiriyor, \
+paragraf gibi durmasın:
+- İlk satır: haberin kendisi, tek kısa cümle. Tek başına okununca bile haber anlaşılmalı.
+- Sonraki satır(lar): her satırda tek bir ek bilgi, tek kısa cümle. Çoğu haberde toplam 2 satır yeter, en fazla 3. \
+Ekleyecek bilgi yoksa tek satır bırak; boşluk doldurmak için satır ekleme.
+- Yan yana sayılacak 2-4 kısa şey varsa (tarihler, platformlar, yenilikler, puanlar) cümle yerine "• " ile başlayan \
+birkaç kelimelik satırlar kullan. Tek madde için kullanma, her gönderide de kullanma.
+- Bir cümleyi ortasından bölüp iki satıra yayma. Hashtag, link ve haberi aldığımız sitenin adını \
 yazma; bunlar sonradan eklenir. İnceleme ortalamalarında Metacritic / OpenCritic adı geçebilir.
 
 6. "etiketler": En fazla 2 etiket, # işareti olmadan: oyunun ya da serinin adı, gerekirse şirket/platform. \
@@ -76,6 +83,10 @@ KÖTÜ -> İYİ ÖRNEKLER:
 - KÖTÜ: "Yakuza'nın yapımcısı Yokoyama, kadın hayranlar hakkındaki sözleri nedeniyle özür diledi." (ne demiş?)
   İYİ: "Yakuza'nın stüdyo başkanı Yokoyama, 'kadın hayranlar seriyi bıraksa umurumda olmaz' sözleri için özür diledi."
 
+DÜZEN ÖRNEKLERİ ("tweet" alanı):
+- ["🏁 GTA 6'da speedrun rekoru kırıldı: EBen oyunu 21 saat 38 dakikada bitirdi.", "Böylece ilk kez 24 saatin altına inildi."]
+- ["🎮 Modern Warfare 4 hafta sonu boyunca ücretsiz.", "• Çok oyunculu mod", "• DMZ", "• Hikâyenin ilk iki görevi", "Deneme 21 Aralık'ta bitiyor."]
+
 X ÜSLUBU:
 {uslup}
 
@@ -97,7 +108,7 @@ SEMA = {
                     "olay": {"type": "string"},
                     "baslik": {"type": "string"},
                     "ozet": {"type": "string"},
-                    "tweet": {"type": "string"},
+                    "tweet": {"type": "array", "items": {"type": "string"}},
                     "etiketler": {"type": "array", "items": {"type": "string"}},
                     "tekrar_id": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
                     "oyun": {"type": "string"},
@@ -152,9 +163,30 @@ def x_uzunlugu(metin: str) -> int:
     return sum(1 if ord(c) < 0x1100 or 0x2010 <= ord(c) <= 0x201F else 2 for c in metin)
 
 
-def tweet_hazirla(tweet: str, etiketler: list[str]) -> str:
-    """Etiketleri geçerli hâle getirip ekler ("id Software" -> #idSoftware) ve uzunluğu sınırlar."""
-    tweet = re.sub(r"\s*#\w[\w-]*", "", tweet or "").strip()
+def _satirlari_birlestir(satirlar: list[str]) -> str:
+    """Bölümlerin arasına boş satır koyar; "•" maddeleri alt alta, boşluksuz durur."""
+    metin = ""
+    for n, satir in enumerate(satirlar):
+        if n:
+            metin += "\n" if satir.startswith("•") and satirlar[n - 1].startswith("•") else "\n\n"
+        metin += satir
+    return metin
+
+
+def tweet_hazirla(satirlar: list[str] | str, etiketler: list[str]) -> str:
+    """Satırları düzenli bir gönderiye çevirir, etiketleri geçerli hâle getirir ("id Software" ->
+    #idSoftware) ve uzunluğu sınırlar. Sığmazsa önce son satırlar düşer, haberin kendisi kalır."""
+    if isinstance(satirlar, str):
+        satirlar = [satirlar]
+    parcalar = [p for s in satirlar or [] for p in str(s).split("\n")]
+    parcalar = [re.sub(r"\s*#\w[\w-]*", "", p).strip() for p in parcalar]
+    parcalar = [re.sub(r"^[-*·]\s+", "• ", p) for p in parcalar if p]
+    while len(parcalar) > 1 and x_uzunlugu(_satirlari_birlestir(parcalar)) > EN_UZUN_TWEET:
+        parcalar.pop()
+        # Maddelerin hepsi düştüyse onları tanıtan "... şunlar var:" satırı tek başına kalmasın
+        if len(parcalar) > 1 and parcalar[-1].endswith(":"):
+            parcalar.pop()
+    tweet = _satirlari_birlestir(parcalar)
     while x_uzunlugu(tweet) > EN_UZUN_TWEET:
         cumleler = re.split(r"(?<=[.!?])\s+", tweet)
         if len(cumleler) > 1:
@@ -168,9 +200,9 @@ def tweet_hazirla(tweet: str, etiketler: list[str]) -> str:
             continue
         if e.lower() in (x.lower() for x in eklenen) or len(eklenen) == 2:
             continue
-        if x_uzunlugu(" ".join([tweet, *("#" + x for x in eklenen), "#" + e])) <= EN_UZUN_TWEET:
+        if x_uzunlugu(tweet + "\n\n" + " ".join("#" + x for x in [*eklenen, e])) <= EN_UZUN_TWEET:
             eklenen.append(e)
-    return " ".join([tweet, *("#" + x for x in eklenen)]).strip()
+    return (tweet + "\n\n" + " ".join("#" + x for x in eklenen)).strip() if tweet else ""
 
 
 def grup_isle(haberler: list[dict], son_haberler: list[dict], model: str, uslup: str) -> dict[int, dict]:
@@ -200,8 +232,8 @@ def grup_isle(haberler: list[dict], son_haberler: list[dict], model: str, uslup:
             metin = "".join(b.text for b in yanit.content if getattr(b, "type", "") == "text")
             sonuclar = json_coz(metin)
             for s in sonuclar:
-                s["oyun_haberi"] = s.get("tur") == "haber" and bool((s.get("tweet") or "").strip())
-                s["tweet"] = tweet_hazirla(s.get("tweet", ""), s.get("etiketler") or [])
+                s["tweet"] = tweet_hazirla(s.get("tweet") or [], s.get("etiketler") or [])
+                s["oyun_haberi"] = s.get("tur") == "haber" and bool(s["tweet"])
             kullanim = getattr(yanit, "usage", None)
             if kullanim:
                 log.info("Claude: %d haber, %s giriş + %s çıkış token", len(haberler),

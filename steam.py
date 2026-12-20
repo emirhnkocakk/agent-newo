@@ -77,7 +77,7 @@ def kisa_ad(ad: str, sinir: int = 45) -> str:
 
 def _tweet(ad: str, metin: str) -> str:
     etiket = "#" + re.sub(r"[^0-9A-Za-zÇĞİÖŞÜçğıöşü]", "", ad)[:30]
-    return f"{metin} {etiket} #Steam".strip()
+    return f"{metin}\n\n{etiket} #Steam".strip()
 
 
 def kontrol_et(con: sqlite3.Connection, ayar: dict, html: str | None = None) -> list[dict]:
@@ -116,7 +116,10 @@ def kontrol_et(con: sqlite3.Connection, ayar: dict, html: str | None = None) -> 
                 mesaj = (f"{kisa_ad(s['ad'])} Steam'de patlama yaşıyor: son 24 saatte oyuncu sayısı "
                          f"%{tr_sayi(s['degisim'])} arttı, şu an {tr_sayi(s['oyuncu'])} kişi oynuyor.")
                 uyarilar.append({"appid": s["appid"], "ad": s["ad"], "tur": "artis", "mesaj": mesaj,
-                                 "tweet": _tweet(kisa_ad(s["ad"]), "🔥 " + mesaj)})
+                                 "tweet": _tweet(kisa_ad(s["ad"]), (
+                                     f"🔥 {kisa_ad(s['ad'])} Steam'de patlama yaşıyor!\n\n"
+                                     f"• Son 24 saatte oyuncu artışı: %{tr_sayi(s['degisim'])}\n"
+                                     f"• Şu an oynayan: {tr_sayi(s['oyuncu'])} kişi"))})
 
     if gecmis_var:
         for sira, s in enumerate(tablolar["top"], 1):
@@ -127,7 +130,9 @@ def kontrol_et(con: sqlite3.Connection, ayar: dict, html: str | None = None) -> 
                 mesaj = (f"{kisa_ad(s['ad'])}, Steam'de en çok oynanan oyunlar listesine {sira}. sıradan girdi: "
                          f"şu an {tr_sayi(s['oyuncu'])} eşzamanlı oyuncu.")
                 uyarilar.append({"appid": s["appid"], "ad": s["ad"], "tur": "yeni_giris", "mesaj": mesaj,
-                                 "tweet": _tweet(kisa_ad(s["ad"]), "📈 " + mesaj)})
+                                 "tweet": _tweet(kisa_ad(s["ad"]), (
+                                     f"📈 {kisa_ad(s['ad'])}, Steam'de en çok oynananlar listesine {sira}. sıradan girdi.\n\n"
+                                     f"Şu an {tr_sayi(s['oyuncu'])} kişi oynuyor."))})
         for s in tablolar["rekor"]:
             onceki = con.execute(
                 "SELECT 1 FROM steam_anlik WHERE tablo='rekor' AND appid=? AND zaman<? LIMIT 1",

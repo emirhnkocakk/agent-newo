@@ -39,7 +39,12 @@ def tweet_kaynakli(tweet: str, kaynak: str) -> str:
     """Gönderinin sonuna kaynağı ekler: (📰 PC Gamer)"""
     # Ayarlardaki ad bölüm de içerebilir: "IGN Türkiye (PC)" -> "IGN Türkiye", "Webtekno Oyun" -> "Webtekno"
     ad = re.sub(r"\s*\([^)]*\)\s*$|\s+Oyun$", "", kaynak or "").strip()
-    return f"{(tweet or '').strip()}\n\n(📰 {ad})" if ad else (tweet or "").strip()
+    tweet = (tweet or "").strip()
+    if not ad:
+        return tweet
+    # Etiket satırı varsa kaynak hemen altına, yoksa boş satır bırakılarak yazılır
+    ara = "\n" if tweet.rsplit("\n", 1)[-1].startswith("#") else "\n\n"
+    return f"{tweet}{ara}(📰 {ad})"
 
 
 _paylas_acik: bool | None = None

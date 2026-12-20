@@ -545,7 +545,7 @@ def test_yazim(ayar, adet: int = 18) -> None:
         for r in grup:
             s = sonuc.get(r["id"], {})
             print(f"\n[{r['kaynak']}] {r['baslik_orj']}\n  ESKİ : {r['tweet']}")
-            print(f"  YENİ : {s['tweet']}\n  BAŞLIK: {s['baslik']}\n  ÖZET : {s['ozet']}" if s.get("oyun_haberi")
+            print("  YENİ : " + s["tweet"].replace("\n", "\n         ") + f"\n  BAŞLIK: {s['baslik']}\n  ÖZET : {s['ozet']}" if s.get("oyun_haberi")
                   else f"  YENİ : gönderilmez (tür: {s.get('tur', 'yanıt yok')})")
     print("\n--- Örnek sorular ve günaydınlar")
     sorular: list[str] = []
