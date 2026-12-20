@@ -11,6 +11,7 @@ Kullanım:
     python ajan.py test-telegram    Telegram'a deneme mesajı gönderir
     python ajan.py test-eposta      Deneme raporu e-postası gönderir
     python ajan.py test-etkilesim   Şimdi bir etkileşim (soru) gönderisi hazırlayıp Telegram'a yollar
+    python ajan.py test-gunaydin    Şimdi bir günaydın gönderisi hazırlayıp Telegram'a yollar
     python ajan.py test-fragman     Popüler bir oyunun fragmanını deneme olarak Telegram'a yollar
     python ajan.py telegram-kimlik  Telegram sohbet kimliğinizi (CHAT_ID) bulur
 """
@@ -27,6 +28,7 @@ from pathlib import Path
 import etkilesim
 import fragman
 import gorsel
+import gunaydin
 import kaynaklar as kyn
 import rapor as rpr
 import steam
@@ -359,6 +361,7 @@ def bir_tur(con, ayar, tolerans: timedelta = timedelta(0)) -> None:
         eski_kurulum = meta_al(con, "son_tarama") is not None
         meta_yaz(con, "ilk_baslangic", "2000-01-01 00:00:00" if eski_kurulum else iso(simdi()))
     an = simdi()
+    gunaydin.zamanliysa_gonder(con, ayar, an)  # taramadan önce: sabahın ilk mesajı haber değil selam olsun
     aralik = timedelta(minutes=int(ayar.get("tarama_araligi_dakika", 60)))
     tolerans = min(tolerans, aralik / 2)
     son = meta_al(con, "son_tarama")
@@ -635,6 +638,9 @@ def komutu_calistir(komut: str) -> None:
         test_yapay_zeka(ayar)
     elif komut == "test-fragman":
         test_fragman(ayar)
+    elif komut == "test-gunaydin":
+        sonuc = gunaydin.gonder(db(), ayar, kaydet=False)
+        print(f"Günaydın gönderisi Telegram'a yollandı.\nOyun : {sonuc['oyun']['ad']}\nMetin: {sonuc['tweet']}")
     elif komut == "test-etkilesim":
         sonuc = etkilesim.gonder(db(), ayar, kaydet=False)
         print(f"Etkileşim gönderisi Telegram'a yollandı.\nOyun : {sonuc['oyun']['ad']}\n"

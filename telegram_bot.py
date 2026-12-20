@@ -160,10 +160,10 @@ def steam_uyari_gonder(u: dict) -> None:
     mesaj_gonder(metin, butonlar)
 
 
-def etkilesim_gonder(oyun: dict, tweet: str) -> None:
+def etkilesim_gonder(oyun: dict, tweet: str, baslik: str = "💬 <b>Etkileşim gönderisi</b>") -> None:
     """Oyun görselini, altında X taslağı olan bir fotoğraf mesajı olarak gönderir."""
     def e(s): return html.escape(s or "", quote=False)
-    aciklama = (f"💬 <b>Etkileşim gönderisi</b> · {e(oyun['ad'])}\n\n"
+    aciklama = (f"{baslik} · {e(oyun['ad'])}\n\n"
                 f"✍️ <b>X taslağı:</b>\n{e(tweet)}")
     butonlar = paylas_satiri() + [[{"text": "𝕏'te aç", "url": x_paylas_linki(tweet)},
                                    {"text": "Görseli tam boy aç", "url": oyun["gorsel"]}]]

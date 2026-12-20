@@ -55,6 +55,14 @@ etkilesim:
   uslup: |
     Takipçilere "siz" diye hitap et. Kısa, net, az detaylı; okuyanda bir his uyandırsın.
 
+# Günaydın gönderisi: her sabah, o günün ilk haberlerinden önce, sıcak bir oyun görseli + kısa selam
+gunaydin:
+  aktif: true
+  saat: "07:30"             # bu saatten sonraki ilk çalışmada gönderilir
+  en_gec: "11:00"           # Newo bu saate kadar hiç çalışmadıysa o gün atlanır
+  uslup: |
+    Samimi ve sıcak ol, kısa yaz. Takipçilere "siz" diye hitap et.
+
 # Fragman: yeni fragman haberlerine oyunun Steam'deki resmî videosu eklenir
 fragman:
   aktif: true

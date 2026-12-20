@@ -18,6 +18,7 @@ Haberi bulur, Türkçeleştirir, görselini ekler. Paylaşma kararı sende.
 - 🇹🇷 **Türkçeleştirir:** Claude ile başlık, kısa özet ve X gönderisi taslağı yazar. Aynı haberin kopyalarını, rehber ve alışveriş yazılarını ayıklar.
 - 🖼️ **Görsel ve fragman ekler:** Haberin konusu olan oyunun Steam'deki resmî görselini, yeni fragman haberlerinde de videosunu bulur.
 - 📈 **Steam'i izler:** Oyuncu sayısı bir anda fırlayan ya da listeye yeni giren oyunları haber verir.
+- ☀️ **Günaydın der:** Her sabah haberlerden önce, sıcak bir oyun görseliyle kısa bir selam hazırlar.
 - 💬 **Soru hazırlar:** İki günde bir, takipçiler için görselli kısa bir soru yazar.
 - 📄 **Rapor çıkarır:** Günün haberlerini 09:00, 12:00 ve 20:30'da Word dosyası olarak gönderir.
 
@@ -57,6 +58,7 @@ Kaynaklar, rapor saatleri ve yazı üslubu [`ayarlar.yaml`](ayarlar.yaml) dosyas
 | `kaynaklar.py` | Haber sitelerini okur |
 | `yapay_zeka.py` | Claude'a verilen talimatlar |
 | `gorsel.py`, `fragman.py` | Steam görseli ve fragmanı |
+| `gunaydin.py` | Sabah selamı gönderisi |
 | `etkilesim.py` | Takipçilere soru gönderisi |
 | `steam.py` | Steam oyuncu sayıları |
 | `telegram_bot.py` | Telegram mesajları |

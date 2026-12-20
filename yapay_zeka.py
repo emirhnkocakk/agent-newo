@@ -179,16 +179,58 @@ ETKILESIM_SEMA = {
 
 def etkilesim_sorusu(oyun: str, onceki: list[str], model: str, uslup: str) -> str:
     """Görseli eklenecek oyunun adını alır, X'e uygun tek soruluk gönderi metni döndürür."""
-    istemci = _istemci()
     gecmis = "\n".join(f"- {s}" for s in onceki) or "(yok)"
-    icerik = f"GÖRSELDEKİ OYUN: {oyun}\n\nÖNCEKİ SORULAR:\n{gecmis}"
+    return _kisa_gonderi(ETKILESIM_SISTEM.format(uslup=uslup.strip()),
+                         f"GÖRSELDEKİ OYUN: {oyun}\n\nÖNCEKİ SORULAR:\n{gecmis}", model)
+
+
+GUNAYDIN_SISTEM = """Bir Türk oyun X sayfasının sabah gönderisini yazıyorsun: takipçilere kısa, sıcak bir günaydın. \
+Altına bir oyunun görseli eklenecek; oyunun adı ve bugünün günü aşağıda verilecek.
+
+NASIL YAZILACAK:
+- Çok kısa: 3-10 kelime, en fazla 90 karakter. Bir ya da iki kısa cümle.
+- İçinde mutlaka "günaydın" geçsin. Başta olması şart değil.
+- Arkadaşına mesaj atan bir oyuncu gibi: rahat, samimi, gündelik Türkçe.
+- Bazen sadece selam, bazen bugün ne oynanacağına dair minik bir soru, bazen kahve, uyku, iş, okul ya da \
+hafta sonu gibi herkesin yaşadığı küçük bir sabah hâli.
+- Günü her seferinde anma; anarsan doğru gün olsun.
+- Görseldeki oyuna ancak doğal duruyorsa değin. Oyun hakkında emin olmadığın bir bilgi yazma.
+- "ÖNCEKİ SABAHLAR"a benzeyen bir metin yazma.
+
+YAPAY ZEKÂ GİBİ DURMASIN, bunları KULLANMA:
+- "Yeni bir gün, yeni maceralar", "Güne ... ile başlayın", "Harika bir gün dileriz" gibi kalıplar
+- "Hadi", "Haydi", "Sizce", "Yorumlarda buluşalım", "oyun severler", "gamerlar", "dostlar"
+- Uzun tire (—), üç nokta, ünlem yağmuru, hashtag, link
+- En fazla 1 emoji, çoğu zaman hiç kullanma.
+
+TON ÖRNEKLERİ (sadece tonu göstermek için, aynen kullanma):
+- Günaydın. Kahveler hazırsa başlıyoruz.
+- Günaydın, dün gece kaçta yattınız?
+- Günaydın. Bugün ne oynuyoruz?
+- Keşke buraya uyansaydık. Günaydın.
+
+Siyaset, din, kumar ve kışkırtıcı konular yok.
+
+Ek üslup notları:
+{uslup}"""
+
+
+def gunaydin_metni(oyun: str, gun: str, onceki: list[str], model: str, uslup: str) -> str:
+    """Sabah gönderisinin metnini döndürür."""
+    gecmis = "\n".join(f"- {s}" for s in onceki) or "(yok)"
+    return _kisa_gonderi(GUNAYDIN_SISTEM.format(uslup=uslup.strip()),
+                         f"GÖRSELDEKİ OYUN: {oyun}\nBUGÜN: {gun}\n\nÖNCEKİ SABAHLAR:\n{gecmis}", model)
+
+
+def _kisa_gonderi(sistem: str, icerik: str, model: str) -> str:
+    istemci = _istemci()
     try:
         yanit = istemci.messages.create(
             model=model,
             max_tokens=4000,
             output_config={"effort": "low",
                            "format": {"type": "json_schema", "schema": ETKILESIM_SEMA}},
-            system=ETKILESIM_SISTEM.format(uslup=uslup.strip()),
+            system=sistem,
             messages=[{"role": "user", "content": icerik}],
         )
     except Exception as e:
@@ -197,7 +239,7 @@ def etkilesim_sorusu(oyun: str, onceki: list[str], model: str, uslup: str) -> st
     try:
         tweet = json.loads(metin)["tweet"].strip()
     except (ValueError, KeyError, TypeError) as e:
-        raise YanitCozulemedi(f"Etkileşim yanıtı çözülemedi: {e}") from e
+        raise YanitCozulemedi(f"Gönderi yanıtı çözülemedi: {e}") from e
     if not tweet:
-        raise YanitCozulemedi("Etkileşim yanıtı boş")
+        raise YanitCozulemedi("Gönderi yanıtı boş")
     return tweet
