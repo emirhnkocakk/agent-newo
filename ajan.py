@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import re
 import socket
+import os
 import sys
 import tempfile
 import time
@@ -407,8 +408,12 @@ def bir_tur(con, ayar, tolerans: timedelta = timedelta(0)) -> None:
     aralik = timedelta(minutes=int(ayar.get("tarama_araligi_dakika", 60)))
     tolerans = min(tolerans, aralik / 2)
     son = meta_al(con, "son_tarama")
-    if not son or an - isodan(son) >= aralik - tolerans:
+    # GitHub'da "Run workflow" ile elle başlatıldıysa az önce taranmış olsa bile yeniden taranır
+    elle = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    if elle or not son or an - isodan(son) >= aralik - tolerans:
         tara(con, ayar)
+    else:
+        log.info("Son tarama %s, henüz yeni: bu turda tarama yapılmadı", son)
 
     for anahtar, zaman, haftalik, aylik in zamani_gelen_raporlar(con, ayar, simdi()):
         son = meta_al(con, "son_tarama")
