@@ -36,8 +36,8 @@ Ekleyecek bilgi yoksa tek satır bırak; boşluk doldurmak için satır ekleme.
 - Yan yana sayılacak 2-4 kısa şey varsa (tarihler, platformlar, yenilikler, puanlar) cümle yerine "• " ile başlayan \
 birkaç kelimelik satırlar kullan. Tek madde için kullanma, her gönderide de kullanma.
 - Bir cümleyi ortasından bölüp iki satıra yayma; iki ayrı bilgiyi de noktalı virgülle tek satıra sıkıştırma.
-- Kısaltırken haberin can alıcı kısmını atma: birinin sözü haber olduysa ne dediği mutlaka yazsın. Hashtag, link ve haberi aldığımız sitenin adını \
-yazma; bunlar sonradan eklenir. İnceleme ortalamalarında Metacritic / OpenCritic adı geçebilir.
+- Kısaltırken haberin can alıcı kısmını atma: birinin sözü haber olduysa ne dediği mutlaka yazsın. Hashtag, link ve "atif" alanındaki adı \
+tweet'in sonuna yazma; bunlar sonradan eklenir. İnceleme ortalamalarında Metacritic / OpenCritic adı geçebilir.
 
 6. "etiketler": En fazla 2 etiket, # işareti olmadan: oyunun ya da serinin adı, gerekirse şirket/platform. \
 "oyun", "gaming", "indie" gibi genel etiket verme.
@@ -49,6 +49,12 @@ anlatıyorsa onun id'si; değilse null. Aynı oyunla ilgili farklı gelişmeler 
 Haber birden çok oyunla, bir şirketle ya da donanımla ilgiliyse veya emin değilsen "".
 
 9. "fragman": Haberin asıl konusu bu oyunun YENİ yayınlanan bir fragmanı, tanıtım ya da oynanış videosuysa true; yoksa false.
+
+10. "atif": Haber bir yayının ya da kişinin ÖZEL haberi, sızıntısı, iddiası veya yaptığı röportajsa onun adı \
+(ör. "Bloomberg", "Insider Gaming", "Jason Schreier, Bloomberg", "IGN"). Kısa yaz, parantez kullanma. \
+Haberi aldığımız site bu bilgiyi başka bir yayına dayandırıyorsa o yayını yaz; kendi özel haberi ya da röportajıysa \
+sitenin adını yaz. Şirketin kendi duyurusu, resmî açıklama, güncelleme notu, puan ortalaması, indirim ya da \
+herkesin bildirdiği genel bir haberse "" yaz. Emin değilsen "".
 
 CÜMLELER MANTIKLI OLSUN:
 - Önce haberin kendisini söyle. Gönderiyi tek başına okuyan biri kimin ne yaptığını hemen anlamalı.
@@ -127,9 +133,10 @@ SEMA = {
                     "tekrar_id": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
                     "oyun": {"type": "string"},
                     "fragman": {"type": "boolean"},
+                    "atif": {"type": "string"},
                 },
                 "required": ["id", "tur", "olay", "baslik", "ozet", "tweet", "etiketler", "tekrar_id",
-                             "oyun", "fragman"],
+                             "oyun", "fragman", "atif"],
                 "additionalProperties": False,
             },
         },
@@ -187,26 +194,30 @@ def _satirlari_birlestir(satirlar: list[str]) -> str:
     return metin
 
 
-def tweet_hazirla(satirlar: list[str] | str, etiketler: list[str]) -> str:
+def tweet_hazirla(satirlar: list[str] | str, etiketler: list[str], atif: str = "") -> str:
     """Satırları düzenli bir gönderiye çevirir, etiketleri geçerli hâle getirir ("id Software" ->
     #idSoftware) ve uzunluğu sınırlar. Sığmazsa önce son satırlar düşer, haberin kendisi kalır."""
     if isinstance(satirlar, str):
         satirlar = [satirlar]
+    # Haber birinin özel haberi/röportajıysa en alta "📰 Bloomberg" yazılır (parantezsiz)
+    atif = re.sub(r"[()\[\]]", "", re.sub(r"^\W+", "", (atif or "").strip())).strip()[:45]
+    alt = f"\n📰 {atif}" if atif else ""
+    bos = EN_UZUN_TWEET - x_uzunlugu(alt)
     parcalar = [p for s in satirlar or [] for p in str(s).split("\n")]
     parcalar = [re.sub(r"\s*#\w[\w-]*", "", p).strip() for p in parcalar]
     parcalar = [re.sub(r"^[-*·]\s+", "• ", p) for p in parcalar if p]
-    while len(parcalar) > 1 and x_uzunlugu(_satirlari_birlestir(parcalar)) > EN_UZUN_TWEET:
+    while len(parcalar) > 1 and x_uzunlugu(_satirlari_birlestir(parcalar)) > bos:
         parcalar.pop()
         # Maddelerin hepsi düştüyse onları tanıtan "... şunlar var:" satırı tek başına kalmasın
         if len(parcalar) > 1 and parcalar[-1].endswith(":"):
             parcalar.pop()
     tweet = _satirlari_birlestir(parcalar)
-    while x_uzunlugu(tweet) > EN_UZUN_TWEET:
+    while x_uzunlugu(tweet) > bos:
         cumleler = re.split(r"(?<=[.!?])\s+", tweet)
         if len(cumleler) > 1:
             tweet = " ".join(cumleler[:-1])
         else:
-            tweet = tweet[:EN_UZUN_TWEET - 30].rsplit(" ", 1)[0].rstrip(",;: ") + "…"
+            tweet = tweet[:bos - 30].rsplit(" ", 1)[0].rstrip(",;: ") + "…"
     eklenen: list[str] = []
     for e in etiketler or []:
         e = re.sub(r"\W", "", str(e))
@@ -214,9 +225,13 @@ def tweet_hazirla(satirlar: list[str] | str, etiketler: list[str]) -> str:
             continue
         if e.lower() in (x.lower() for x in eklenen) or len(eklenen) == 2:
             continue
-        if x_uzunlugu(tweet + "\n\n" + " ".join("#" + x for x in [*eklenen, e])) <= EN_UZUN_TWEET:
+        if x_uzunlugu(tweet + "\n\n" + " ".join("#" + x for x in [*eklenen, e])) <= bos:
             eklenen.append(e)
-    return (tweet + "\n\n" + " ".join("#" + x for x in eklenen)).strip() if tweet else ""
+    if not tweet:
+        return ""
+    if eklenen:
+        return tweet + "\n\n" + " ".join("#" + x for x in eklenen) + alt
+    return tweet + ("\n" + alt if alt else "")
 
 
 def grup_isle(haberler: list[dict], son_haberler: list[dict], model: str, uslup: str) -> dict[int, dict]:
@@ -246,7 +261,7 @@ def grup_isle(haberler: list[dict], son_haberler: list[dict], model: str, uslup:
             metin = "".join(b.text for b in yanit.content if getattr(b, "type", "") == "text")
             sonuclar = json_coz(metin)
             for s in sonuclar:
-                s["tweet"] = tweet_hazirla(s.get("tweet") or [], s.get("etiketler") or [])
+                s["tweet"] = tweet_hazirla(s.get("tweet") or [], s.get("etiketler") or [], s.get("atif") or "")
                 s["oyun_haberi"] = s.get("tur") == "haber" and bool(s["tweet"])
             kullanim = getattr(yanit, "usage", None)
             if kullanim:
