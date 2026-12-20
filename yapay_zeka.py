@@ -85,7 +85,10 @@ KÖTÜ -> İYİ ÖRNEKLER:
   İYİ: "Yakuza'nın stüdyo başkanı Yokoyama, 'kadın hayranlar seriyi bıraksa umurumda olmaz' sözleri için özür diledi."
 
 DİL BİLGİSİ: Göndermeden önce her cümleyi bir kez oku; ekler ve özne-yüklem uyumu doğru olsun.
-- KÖTÜ: "Oyun 2028'de çıkması planlanıyor." -> İYİ: "Oyunun 2028'de çıkması planlanıyor."
+- "... çıkması planlanıyor", "... gelmesi planlanıyor", "... olması hedefleniyor" kalıbını HİÇ kullanma, sürekli hatalı \
+kuruluyor. Yerine düz fiil kullan.
+  KÖTÜ: "Oyun 2028'de çıkması planlanıyor." -> İYİ: "Stüdyo oyunu 2028'de çıkarmayı planlıyor."
+  KÖTÜ: "Değişiklikler şubatta oyuna gelmesi planlanıyor." -> İYİ: "Arrowhead, değişiklikleri şubatta yayınlamayı planlıyor."
 - KÖTÜ: "1 milyon istek listesini aştı." -> İYİ: "1 milyondan fazla kez istek listesine eklendi."
 
 DÜZEN ÖRNEKLERİ ("tweet" alanı):

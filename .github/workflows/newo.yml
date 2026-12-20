@@ -22,6 +22,7 @@ on:
           - test-etkilesim
           - test-gunaydin
           - test-yazim
+          - test-gorsel
           - test-fragman
           - rapor
 

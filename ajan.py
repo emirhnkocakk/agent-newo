@@ -13,6 +13,7 @@ Kullanım:
     python ajan.py test-etkilesim   Şimdi bir etkileşim (soru) gönderisi hazırlayıp Telegram'a yollar
     python ajan.py test-yazim       Son haberleri yeniden yazdırıp eskisiyle karşılaştırır (bir şey göndermez)
     python ajan.py test-gunaydin    Şimdi bir günaydın gönderisi hazırlayıp Telegram'a yollar
+    python ajan.py test-gorsel      Son haberlerden birini sitedeki kapak görseliyle Telegram'a yollar
     python ajan.py test-fragman     Popüler bir oyunun fragmanını deneme olarak Telegram'a yollar
     python ajan.py telegram-kimlik  Telegram sohbet kimliğinizi (CHAT_ID) bulur
 """
@@ -518,6 +519,24 @@ def test_fragman(ayar) -> None:
     print("Fragmanı olan oyun bulunamadı.")
 
 
+def test_gorsel() -> None:
+    """Görseli Steam'de olmayan son haberi, sitenin kapak görseliyle yeniden gönderir (Claude kullanmaz)."""
+    # "... çıkması planlanıyor" diyen eski taslaklarda dil hatası olabiliyor, denemede onlar seçilmez
+    for r in db().execute("SELECT * FROM haberler WHERE durum='islendi' AND tweet NOT LIKE '%planlanıyor%' "
+                          "ORDER BY id DESC LIMIT 40").fetchall():
+        kapak = None if gorsel.haber_gorseli(r["oyun"]) else gorsel.kapak_gorseli(r["url"], r["gorsel"])
+        if not kapak:
+            continue
+        print(f"Haber: {r['baslik']}\nGörsel: {kapak[0]}")
+        h = dict(r) | {"baslik": f"Görsel denemesi: {r['baslik']}",
+                       "ozet": "Bu haber daha önce gelmişti. Paylaş'a basarsanız gerçekten X'te yayınlanır."}
+        if tg.haber_gonder(h, None, None, kapak) != "gorsel":
+            raise RuntimeError("Telegram görseli kabul etmedi, mesaj görselsiz gitti")
+        print("Telegram'a gönderildi.")
+        return
+    print("Kapak görseli olan uygun haber bulunamadı.")
+
+
 def test_yapay_zeka(ayar) -> None:
     for k in ayar["kaynaklar"]:
         if k.get("tur") == "rss":
@@ -714,6 +733,8 @@ def komutu_calistir(komut: str) -> None:
         test_yapay_zeka(ayar)
     elif komut == "test-yazim":
         test_yazim(ayar)
+    elif komut == "test-gorsel":
+        test_gorsel()
     elif komut == "test-fragman":
         test_fragman(ayar)
     elif komut == "test-gunaydin":

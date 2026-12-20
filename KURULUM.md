@@ -141,6 +141,7 @@ Newo, GitHub'ın ücretsiz sunucularında **her 30 dakikada bir** kısa bir tur 
    - `test-etkilesim`: Telegram'a görselli bir örnek soru gönderisi gelmeli (sayılmaz, asıl takvim bozulmaz).
    - `test-gunaydin`: Telegram'a görselli bir günaydın gönderisi gelmeli (sayılmaz, sabahki asıl gönderi yine gelir).
    - `test-yazim`: Son 18 haberi yeniden yazdırır, eski ve yeni hâlini sayfadaki günlükte yan yana gösterir. Telegram'a bir şey gelmez.
+   - `test-gorsel`: Son haberlerden biri, haber sitesinin kapak görseliyle Telegram'a gelmeli.
    - `test-fragman`: Telegram'a popüler bir oyunun fragmanı video olarak gelmeli.
 
    Bu testler sadece kontrol içindir. Newo'nun 30 dakikada bir kendiliğinden çalışması için bir şey yapmanız gerekmez, o kendiliğinden başlar.
