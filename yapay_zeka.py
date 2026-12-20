@@ -84,6 +84,10 @@ KÖTÜ -> İYİ ÖRNEKLER:
 - KÖTÜ: "Yakuza'nın yapımcısı Yokoyama, kadın hayranlar hakkındaki sözleri nedeniyle özür diledi." (ne demiş?)
   İYİ: "Yakuza'nın stüdyo başkanı Yokoyama, 'kadın hayranlar seriyi bıraksa umurumda olmaz' sözleri için özür diledi."
 
+DİL BİLGİSİ: Göndermeden önce her cümleyi bir kez oku; ekler ve özne-yüklem uyumu doğru olsun.
+- KÖTÜ: "Oyun 2028'de çıkması planlanıyor." -> İYİ: "Oyunun 2028'de çıkması planlanıyor."
+- KÖTÜ: "1 milyon istek listesini aştı." -> İYİ: "1 milyondan fazla kez istek listesine eklendi."
+
 DÜZEN ÖRNEKLERİ ("tweet" alanı):
 - ["🏁 GTA 6'da speedrun rekoru kırıldı: EBen oyunu 21 saat 38 dakikada bitirdi.", "Böylece ilk kez 24 saatin altına inildi."]
 - ["🎮 Modern Warfare 4 hafta sonu boyunca ücretsiz.", "• Çok oyunculu mod", "• DMZ", "• Hikâyenin ilk iki görevi", "Deneme 21 Aralık'ta bitiyor."]
