@@ -553,8 +553,9 @@ def test_yazim(ayar, adet: int = 18) -> None:
         sorular.append(yz.etkilesim_sorusu(oyun, sorular, model, ayar["etkilesim"].get("uslup", "")))
         print(f"  Soru ({oyun}): {sorular[-1]}")
     selamlar: list[str] = []
-    for oyun, gun in (("Firewatch", "Pazartesi"), ("Stardew Valley", "Cuma"), ("ABZU", "Pazar")):
-        selamlar.append(yz.gunaydin_metni(oyun, gun, selamlar, model, ayar["gunaydin"].get("uslup", "")))
+    for oyun, gun, konu in (("Firewatch", "Pazartesi", yz.GUNAYDIN_KONULARI[4]), ("Stardew Valley", "Cuma", yz.GUNAYDIN_KONULARI[5]),
+                            ("ABZU", "Pazar", yz.GUNAYDIN_KONULARI[6])):
+        selamlar.append(yz.gunaydin_metni(oyun, gun, selamlar, model, ayar["gunaydin"].get("uslup", ""), konu))
         print(f"  Günaydın ({oyun}, {gun}): {selamlar[-1]}")
 
 

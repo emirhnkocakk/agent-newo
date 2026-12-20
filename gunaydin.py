@@ -72,10 +72,13 @@ def gonder(con, ayar: dict, kaydet: bool = True) -> dict:
     g = ayar.get("gunaydin", {}) or {}
     oyun = oyun_sec(con)
     onceki = etkilesim._liste_al(con, "gunaydin:son_metinler")
+    konular = etkilesim._liste_al(con, "gunaydin:son_konular")
+    konu = random.choice([k for k in yz.GUNAYDIN_KONULARI if k not in konular] or yz.GUNAYDIN_KONULARI)
     tweet = yz.gunaydin_metni(oyun["ad"], GUN_ADLARI[simdi().weekday()], onceki,
-                              ayar["yapay_zeka"]["model"], g.get("uslup", ""))
+                              ayar["yapay_zeka"]["model"], g.get("uslup", ""), konu)
     tg.etkilesim_gonder(oyun, tweet, "☀️ <b>Günaydın gönderisi</b>")
     if kaydet:
+        meta_yaz(con, "gunaydin:son_konular", json.dumps((konular + [konu])[-7:], ensure_ascii=False))
         oyunlar = etkilesim._liste_al(con, "gunaydin:son_oyunlar") + [oyun["appid"]]
         meta_yaz(con, "gunaydin:son_oyunlar", json.dumps(oyunlar[-SON_OYUN_SAYISI:]))
         kareler = etkilesim._liste_al(con, "gunaydin:son_gorseller") + [oyun["kare"]]

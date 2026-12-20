@@ -282,8 +282,7 @@ NASIL YAZILACAK:
 - Çok kısa: 3-10 kelime, en fazla 90 karakter. Bir ya da iki kısa cümle.
 - İçinde mutlaka "günaydın" geçsin. Başta olması şart değil.
 - Arkadaşına mesaj atan bir oyuncu gibi: rahat, samimi, gündelik Türkçe.
-- Bazen sadece selam, bazen bugün ne oynanacağına dair minik bir soru, bazen kahve, uyku, iş, okul ya da \
-hafta sonu gibi herkesin yaşadığı küçük bir sabah hâli.
+- Bugünün konusu aşağıda "KONU" olarak verilecek; gönderi sadece onunla ilgili olsun, başka konu katma.
 - Günü her seferinde anma; anarsan doğru gün olsun.
 - Çoğu sabah oyunun adını hiç anma; görsel zaten onu gösteriyor. Oyun hakkında emin olmadığın bir bilgi yazma.
 - "ÖNCEKİ SABAHLAR"a benzeyen bir metin yazma.
@@ -311,11 +310,20 @@ Ek üslup notları:
 {uslup}"""
 
 
-def gunaydin_metni(oyun: str, gun: str, onceki: list[str], model: str, uslup: str) -> str:
+# Claude kendi seçince her sabah kahveden bahsediyordu; konu sırayla buradan verilir
+GUNAYDIN_KONULARI = [
+    "sadece kısa ve sade bir selam", "bugün ne oynanacağı (minik bir soru)", "gece geç saate kadar oyun oynamak",
+    "kahve ya da çay", "alarmı ertelemek, yataktan kalkamamak", "bugünün hangi gün olduğu",
+    "görseldeki manzaraya uyanmış olmayı istemek", "iş ya da okulda akşamki oyunu düşünmek",
+    "yarım kalan oyuna bugün devam etmek", "kahvaltı", "takipçilerin nasıl uyuduğu (minik bir soru)",
+]
+
+
+def gunaydin_metni(oyun: str, gun: str, onceki: list[str], model: str, uslup: str, konu: str) -> str:
     """Sabah gönderisinin metnini döndürür."""
     gecmis = "\n".join(f"- {s}" for s in onceki) or "(yok)"
     return _kisa_gonderi(GUNAYDIN_SISTEM.format(uslup=uslup.strip()),
-                         f"GÖRSELDEKİ OYUN: {oyun}\nBUGÜN: {gun}\n\nÖNCEKİ SABAHLAR:\n{gecmis}", model)
+                         f"GÖRSELDEKİ OYUN: {oyun}\nBUGÜN: {gun}\nKONU: {konu}\n\nÖNCEKİ SABAHLAR:\n{gecmis}", model)
 
 
 def _kisa_gonderi(sistem: str, icerik: str, model: str) -> str:
