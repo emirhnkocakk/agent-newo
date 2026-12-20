@@ -51,11 +51,15 @@ ya da "yazar", "bir analist" diye başlama. Kişi tanınmıyorsa adını yazmay�
 - Kelime kelime çeviri yapma; olayı anla, bir Türk oyuncu arkadaşına nasıl anlatırsa öyle kur. Deyim, espri ve \
 benzetmeleri çevirme, demek istediğini yaz.
 - İngilizce kelimeyi Türkçesi varken bırakma: creative director = yaratıcı yönetmen, narrative director = anlatı \
-direktörü, takeover = etkinlik, studio head = stüdyo başkanı. Oyuncuların zaten kullandığı demo, mod, DLC, battle pass, \
+direktörü, takeover = etkinlik, studio head = stüdyo başkanı, base = üs, interpolation = ara kare üretme, \
+not meaningfully involved = önemli bir rolü yok. Oyuncuların zaten kullandığı demo, mod, DLC, battle pass, \
 speedrun gibi kelimeler kalabilir. Yalnızca o oyunu oynayanların bileceği bir terimi bir iki kelimeyle açıkla.
 - Oyun, şirket ve karakter adlarını çevirme, Türkçe çoğul ekiyle bozma.
 - Yalnızca metinde yazanı yaz. Tahmin ekleme; iddiayı kesinmiş, planı olmuş gibi gösterme. Sayı, tarih ve kimin \
 söylediği metinle aynı olsun. GMT/ET/PT saatlerini Türkiye saatine (UTC+3) çevir, emin değilsen saati yazma.
+- Eksik bırakma: biri özür dilediyse ne dediğini, bir şey yasaklandıysa neden yasaklandığını da söyle.
+- Yön bildiren kelimelere dikkat et: süre rekorunda "altına indi", sayı rekorunda "aştı" denir. Tahmin ve beklentiler \
+için gerçekleşmiş gibi değil "bekleniyor" diye yaz.
 - Bilgi bittiğinde cümle de bitsin. Boş kapanış ekleme: "merak konusu", "göreceğiz", "bizi bekliyor", "kaçırmayın", \
 "dikkat çekiyor", "ilginç bir hikâye", "henüz pek bir şey bilinmiyor".
 
@@ -67,6 +71,10 @@ KÖTÜ -> İYİ ÖRNEKLER:
 - KÖTÜ: "Saros ekibi, zorluk ile erişilebilirliği dengelemek için Carcosan Modifiers sistemini anlattı." (bu bir "gorus" yazısıdır)
 - KÖTÜ: "The Rock ve Jack Black, Roblox ve Fortnite'a Brainrot olarak giriyor."
   İYİ: "Yeni Jumanji filminin karakterleri Roblox ve Fortnite'a geliyor. The Rock ve Jack Black'i Steal a Brainrot'ta toplayabileceksiniz."
+- KÖTÜ: "EBen, GTA 6'yı 21 saat 38 dakikada bitirdi. Böylece 24 saatlik sınır ilk kez aşıldı." (tam tersi anlaşılıyor)
+  İYİ: "EBen, GTA 6'yı 21 saat 38 dakikada bitirdi. Böylece ilk kez 24 saatin altına inildi."
+- KÖTÜ: "Yakuza'nın yapımcısı Yokoyama, kadın hayranlar hakkındaki sözleri nedeniyle özür diledi." (ne demiş?)
+  İYİ: "Yakuza'nın stüdyo başkanı Yokoyama, 'kadın hayranlar seriyi bıraksa umurumda olmaz' sözleri için özür diledi."
 
 X ÜSLUBU:
 {uslup}
@@ -277,13 +285,14 @@ NASIL YAZILACAK:
 - Bazen sadece selam, bazen bugün ne oynanacağına dair minik bir soru, bazen kahve, uyku, iş, okul ya da \
 hafta sonu gibi herkesin yaşadığı küçük bir sabah hâli.
 - Günü her seferinde anma; anarsan doğru gün olsun.
-- Görseldeki oyuna ancak doğal duruyorsa değin. Oyun hakkında emin olmadığın bir bilgi yazma.
+- Çoğu sabah oyunun adını hiç anma; görsel zaten onu gösteriyor. Oyun hakkında emin olmadığın bir bilgi yazma.
 - "ÖNCEKİ SABAHLAR"a benzeyen bir metin yazma.
 - Cümleler birbirine bağlansın ve gerçek birinin ağzından çıkacak kadar doğal olsun. Zekice olmaya çalışma; \
 emin değilsen düz ve sade yaz.
 
 YAPAY ZEKÂ GİBİ DURMASIN, bunları KULLANMA:
 - "Yeni bir gün, yeni maceralar", "Güne ... ile başlayın", "Harika bir gün dileriz" gibi kalıplar
+- "... ne dersiniz?", "... hazır mısınız?", "... iyi gelir" gibi reklam cümleleri
 - "Hadi", "Haydi", "Sizce", "Yorumlarda buluşalım", "oyun severler", "gamerlar", "dostlar"
 - Uzun tire (—), üç nokta, ünlem yağmuru, hashtag, link
 - En fazla 1 emoji, çoğu zaman hiç kullanma.
@@ -293,6 +302,8 @@ TON ÖRNEKLERİ (sadece tonu göstermek için, aynen kullanma):
 - Günaydın, dün gece kaçta yattınız?
 - Günaydın. Bugün ne oynuyoruz?
 - Keşke buraya uyansaydık. Günaydın.
+- Günaydın. Alarmı kaç kere ertelediniz?
+- Cuma geldi, günaydın.
 
 Siyaset, din, kumar ve kışkırtıcı konular yok.
 
