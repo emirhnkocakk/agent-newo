@@ -35,7 +35,8 @@ paragraf gibi durmasın:
 Ekleyecek bilgi yoksa tek satır bırak; boşluk doldurmak için satır ekleme.
 - Yan yana sayılacak 2-4 kısa şey varsa (tarihler, platformlar, yenilikler, puanlar) cümle yerine "• " ile başlayan \
 birkaç kelimelik satırlar kullan. Tek madde için kullanma, her gönderide de kullanma.
-- Bir cümleyi ortasından bölüp iki satıra yayma. Hashtag, link ve haberi aldığımız sitenin adını \
+- Bir cümleyi ortasından bölüp iki satıra yayma; iki ayrı bilgiyi de noktalı virgülle tek satıra sıkıştırma.
+- Kısaltırken haberin can alıcı kısmını atma: birinin sözü haber olduysa ne dediği mutlaka yazsın. Hashtag, link ve haberi aldığımız sitenin adını \
 yazma; bunlar sonradan eklenir. İnceleme ortalamalarında Metacritic / OpenCritic adı geçebilir.
 
 6. "etiketler": En fazla 2 etiket, # işareti olmadan: oyunun ya da serinin adı, gerekirse şirket/platform. \
@@ -60,7 +61,7 @@ benzetmeleri çevirme, demek istediğini yaz.
 - İngilizce kelimeyi Türkçesi varken bırakma: creative director = yaratıcı yönetmen, narrative director = anlatı \
 direktörü, takeover = etkinlik, studio head = stüdyo başkanı, base = üs, interpolation = ara kare üretme, \
 not meaningfully involved = önemli bir rolü yok. Oyuncuların zaten kullandığı demo, mod, DLC, battle pass, \
-speedrun gibi kelimeler kalabilir. Yalnızca o oyunu oynayanların bileceği bir terimi bir iki kelimeyle açıkla.
+speedrun gibi kelimeler kalabilir. Teknik ya da kitabi kelime yerine günlük karşılığını yaz (biyolüminesan değil "parlayan"). Yalnızca o oyunu oynayanların bileceği bir terimi bir iki kelimeyle açıkla.
 - Oyun, şirket ve karakter adlarını çevirme, Türkçe çoğul ekiyle bozma.
 - Yalnızca metinde yazanı yaz. Tahmin ekleme; iddiayı kesinmiş, planı olmuş gibi gösterme. Sayı, tarih ve kimin \
 söylediği metinle aynı olsun. GMT/ET/PT saatlerini Türkiye saatine (UTC+3) çevir, emin değilsen saati yazma.
@@ -86,6 +87,12 @@ KÖTÜ -> İYİ ÖRNEKLER:
 DÜZEN ÖRNEKLERİ ("tweet" alanı):
 - ["🏁 GTA 6'da speedrun rekoru kırıldı: EBen oyunu 21 saat 38 dakikada bitirdi.", "Böylece ilk kez 24 saatin altına inildi."]
 - ["🎮 Modern Warfare 4 hafta sonu boyunca ücretsiz.", "• Çok oyunculu mod", "• DMZ", "• Hikâyenin ilk iki görevi", "Deneme 21 Aralık'ta bitiyor."]
+- ["Yakuza'nın stüdyo başkanı Yokoyama, 'kadın hayranlar seriyi bıraksa umurumda olmaz' sözleri için özür diledi.", \
+"Sözlerinin bağlamından koparıldığını söylüyor."]
+- ["🎯 CS2 yayıncısı Dima, Valve'ı beklemekten sıkılıp kendi Operation'ını yaptı.", "• 100 seviyelik battle pass", \
+"• Görev kitabı", "• Kış temalı kozmetikler", "Valve'ın son Operation'ı 2022'de bitmişti."]
+- KÖTÜ: ["Dima, Operation Frostbite'ı yayınladı.", "Valve'ın son Operation'ı 2022'de bitmişti; 100 seviyelik battle pass içeriyor."] \
+(ikinci satırda iki alakasız bilgi var, battle pass kiminki belli değil)
 
 X ÜSLUBU:
 {uslup}
@@ -308,14 +315,14 @@ def etkilesim_sorusu(oyun: str, onceki: list[str], model: str, uslup: str) -> st
 
 
 GUNAYDIN_SISTEM = """Bir Türk oyun X sayfasının sabah gönderisini yazıyorsun: takipçilere kısa, sıcak bir günaydın. \
-Altına bir oyunun görseli eklenecek; oyunun adı ve bugünün günü aşağıda verilecek.
+Altına bir oyunun görseli eklenecek; oyunun adı ve bugünün konusu aşağıda verilecek.
 
 NASIL YAZILACAK:
 - Çok kısa: 3-10 kelime, en fazla 90 karakter. Bir ya da iki kısa cümle.
 - İçinde mutlaka "günaydın" geçsin. Başta olması şart değil.
 - Arkadaşına mesaj atan bir oyuncu gibi: rahat, samimi, gündelik Türkçe.
 - Bugünün konusu aşağıda "KONU" olarak verilecek; gönderi sadece onunla ilgili olsun, başka konu katma.
-- Günü her seferinde anma; anarsan doğru gün olsun.
+- Günün adını yalnızca aşağıda "BUGÜN" verilmişse an.
 - Çoğu sabah oyunun adını hiç anma; görsel zaten onu gösteriyor. Oyun hakkında emin olmadığın bir bilgi yazma.
 - "ÖNCEKİ SABAHLAR"a benzeyen bir metin yazma.
 - Cümleler birbirine bağlansın ve gerçek birinin ağzından çıkacak kadar doğal olsun. Zekice olmaya çalışma; \
@@ -353,9 +360,10 @@ GUNAYDIN_KONULARI = [
 
 def gunaydin_metni(oyun: str, gun: str, onceki: list[str], model: str, uslup: str, konu: str) -> str:
     """Sabah gönderisinin metnini döndürür."""
+    bugun = f"BUGÜN: {gun}\n" if "hangi gün" in konu else ""  # yoksa her gönderiye zorla gün adı ekliyor
     gecmis = "\n".join(f"- {s}" for s in onceki) or "(yok)"
     return _kisa_gonderi(GUNAYDIN_SISTEM.format(uslup=uslup.strip()),
-                         f"GÖRSELDEKİ OYUN: {oyun}\nBUGÜN: {gun}\nKONU: {konu}\n\nÖNCEKİ SABAHLAR:\n{gecmis}", model)
+                         f"GÖRSELDEKİ OYUN: {oyun}\n{bugun}KONU: {konu}\n\nÖNCEKİ SABAHLAR:\n{gecmis}", model)
 
 
 def _kisa_gonderi(sistem: str, icerik: str, model: str) -> str:
