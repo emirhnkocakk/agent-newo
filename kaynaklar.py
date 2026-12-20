@@ -161,6 +161,29 @@ def sayfa_linkleri(sayfa_url: str, html: str, desen: str | None = None,
     return sonuc
 
 
+# ---------------------------------------------------------------- puan siteleri
+
+PUAN_SITELERI = {"OpenCritic", "Metacritic"}
+
+
+def puan_bilgisi(url: str) -> dict:
+    """OpenCritic / Metacritic oyun sayfasından gerçek çıkış tarihi, ortalama puan ve inceleme sayısı.
+
+    Bu sitelerin ana sayfasında yıllar önce çıkmış oyunlar da listelenir; haber olup olmadıkları tarihten anlaşılır.
+    """
+    html = getir(url).text
+
+    def bul(desen: str) -> str | None:
+        m = re.search(desen, html)
+        return m.group(1) if m else None
+
+    tarih = bul(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})')
+    puan = bul(r'"ratingValue"\s*:\s*"?(\d+)')
+    sayi = bul(r'"reviewCount"\s*:\s*"?(\d+)')
+    return {"tarih": datetime.strptime(tarih, "%Y-%m-%d") if tarih else None,
+            "puan": int(puan) if puan else None, "inceleme": int(sayi) if sayi else 0}
+
+
 # ---------------------------------------------------------------- tek giriş noktası
 
 def kaynak_oku(kaynak: dict) -> list[dict]:

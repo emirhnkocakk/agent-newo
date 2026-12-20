@@ -67,6 +67,14 @@ def tablolari_coz(html: str) -> dict[str, list[dict]]:
     return sonuc
 
 
+def kisa_ad(ad: str, sinir: int = 45) -> str:
+    """Çok uzun oyun adını kısaltır: "KOTAMON: My Sis Found A ..." -> "KOTAMON"."""
+    if len(ad) <= sinir:
+        return ad
+    ilk = re.split(r"\s*[:–—]\s+|\s+-\s+", ad)[0]
+    return ilk if 3 <= len(ilk) <= sinir else ad[:sinir].rsplit(" ", 1)[0] + "…"
+
+
 def _tweet(ad: str, metin: str) -> str:
     etiket = "#" + re.sub(r"[^0-9A-Za-zÇĞİÖŞÜçğıöşü]", "", ad)[:30]
     return f"{metin} {etiket} #Steam".strip()
@@ -105,10 +113,10 @@ def kontrol_et(con: sqlite3.Connection, ayar: dict, html: str | None = None) -> 
     for s in tablolar["trend"]:
         if s["degisim"] is not None and s["degisim"] >= esik and (s["oyuncu"] or 0) >= min_oyuncu:
             if not yakin_zamanda_uyarildi(s["appid"], "artis"):
-                mesaj = (f"{s['ad']} Steam'de patlama yaşıyor: son 24 saatte oyuncu sayısı "
+                mesaj = (f"{kisa_ad(s['ad'])} Steam'de patlama yaşıyor: son 24 saatte oyuncu sayısı "
                          f"%{tr_sayi(s['degisim'])} arttı, şu an {tr_sayi(s['oyuncu'])} kişi oynuyor.")
                 uyarilar.append({"appid": s["appid"], "ad": s["ad"], "tur": "artis", "mesaj": mesaj,
-                                 "tweet": _tweet(s["ad"], "🔥 " + mesaj)})
+                                 "tweet": _tweet(kisa_ad(s["ad"]), "🔥 " + mesaj)})
 
     if gecmis_var:
         for sira, s in enumerate(tablolar["top"], 1):
@@ -116,19 +124,19 @@ def kontrol_et(con: sqlite3.Connection, ayar: dict, html: str | None = None) -> 
                 "SELECT 1 FROM steam_anlik WHERE tablo='top' AND appid=? AND zaman<? AND zaman>=? LIMIT 1",
                 (s["appid"], iso(an), iso(an - timedelta(days=7)))).fetchone()
             if onceki is None and not yakin_zamanda_uyarildi(s["appid"], "yeni_giris"):
-                mesaj = (f"{s['ad']}, Steam'de en çok oynanan oyunlar listesine {sira}. sıradan girdi: "
+                mesaj = (f"{kisa_ad(s['ad'])}, Steam'de en çok oynanan oyunlar listesine {sira}. sıradan girdi: "
                          f"şu an {tr_sayi(s['oyuncu'])} eşzamanlı oyuncu.")
                 uyarilar.append({"appid": s["appid"], "ad": s["ad"], "tur": "yeni_giris", "mesaj": mesaj,
-                                 "tweet": _tweet(s["ad"], "📈 " + mesaj)})
+                                 "tweet": _tweet(kisa_ad(s["ad"]), "📈 " + mesaj)})
         for s in tablolar["rekor"]:
             onceki = con.execute(
                 "SELECT 1 FROM steam_anlik WHERE tablo='rekor' AND appid=? AND zaman<? LIMIT 1",
                 (s["appid"], iso(an))).fetchone()
             if onceki is None and not yakin_zamanda_uyarildi(s["appid"], "rekor"):
-                mesaj = (f"{s['ad']}, {tr_sayi(s['zirve'])} eşzamanlı oyuncuyla Steam tarihinin "
+                mesaj = (f"{kisa_ad(s['ad'])}, {tr_sayi(s['zirve'])} eşzamanlı oyuncuyla Steam tarihinin "
                          f"en yüksek zirveleri listesine girdi.")
                 uyarilar.append({"appid": s["appid"], "ad": s["ad"], "tur": "rekor", "mesaj": mesaj,
-                                 "tweet": _tweet(s["ad"], "🏆 " + mesaj)})
+                                 "tweet": _tweet(kisa_ad(s["ad"]), "🏆 " + mesaj)})
 
     for u in uyarilar:
         con.execute("INSERT INTO steam_uyari(zaman, appid, ad, tur, mesaj, tweet) VALUES(?,?,?,?,?,?)",

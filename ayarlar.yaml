@@ -71,15 +71,14 @@ fragman:
 # Yapay zekâ (Claude) ayarları
 yapay_zeka:
   model: claude-haiku-5-5       # Taslak kalitesi yetmezse: claude-sonnet-5-5
-  grup_boyutu: 8                # tek istekte kaç haber işlensin
+  grup_boyutu: 5                # tek istekte kaç haber işlensin (azaldıkça daha özenli yazar)
   en_eski_haber_saat: 24        # bu kadar saattir işlenemeyen haber (ör. kredi bitmişken) artık gönderilmez
 
 # X gönderi taslaklarının üslubu — istediğiniz gibi değiştirebilirsiniz
 tweet_uslubu: |
   Türkçe bir oyun haberleri X sayfası için yaz.
-  - Haber dili kullan: net, kısa, merak uyandırıcı ama abartısız.
+  - Haber dili kullan: net, kısa, abartısız. Günlük konuşma Türkçesine yakın dur.
   - Başa konuya uygun tek bir emoji koyabilirsin (zorunlu değil).
-  - En fazla 2 hashtag kullan (ör. oyunun adı, platform).
   - Kaynaktaki cümleleri kopyalama, kendi cümlelerinle yaz.
   - Söylenti veya sızıntıysa bunu açıkça belirt ("iddiaya göre", "sızıntıya göre").
 

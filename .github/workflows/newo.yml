@@ -21,6 +21,7 @@ on:
           - test-eposta
           - test-etkilesim
           - test-gunaydin
+          - test-yazim
           - test-fragman
           - rapor
 

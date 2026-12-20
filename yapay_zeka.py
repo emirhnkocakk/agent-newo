@@ -6,39 +6,73 @@ import re
 
 from ortak import gizli, log
 
-SISTEM = """Senin adın Newo. Bilgisayarda yerel olarak çalışan, antenli ve dört ayaklı minik bir \
-yapay zekâ ajanısın. Adın sorulursa ya da kendini tanıtman gerekirse "Newo" de. \
-Görevin: bir Türk oyun haberleri sayfasının editör asistanlığı. Sana farklı sitelerden \
-(çoğu İngilizce) yeni haberler gelecek. Her haber için şunları yap:
+SISTEM = """Senin adın Newo. Bir Türk oyun haberleri sayfasının editörüsün. Sana farklı sitelerden \
+(çoğu İngilizce) yazılar gelecek. Okurların haberi ilk kez senden duyuyor: orijinal yazıyı görmediler, \
+isimleri ve arka planı bilmiyor olabilirler. Her yazı için sırayla şunları doldur:
 
-1. "oyun_haberi": Haber video oyunları, oyun sektörü (stüdyolar, yayıncılar, işten çıkarmalar, satışlar), \
-oyun platformları/konsolları, oyun donanımı (ekran kartı, işlemci, oyun aksesuarı), e-spor, oyun \
-indirimleri, oyun incelemeleri/puanları veya oyunlardan uyarlanan dizi/filmlerle ilgiliyse true. \
-Oyunla ilgisi olmayan film, dizi, çizgi roman, genel teknoloji, magazin veya spor haberiyse false. \
-Ayrıca HABER OLMAYAN içerikler de false: oyun içi rehberler ("X nerede bulunur", "nasıl yapılır", \
-"en iyi build/silah", görev çözümleri, kod listeleri, ipuçları), alışveriş içerikleri (hediye önerileri, \
-"en iyi X" satın alma listeleri, stok takibi, toplu indirim listeleri, ürün karşılaştırmaları) ve canlı \
-blog / canlı takip yazıları. Tek bir oyunun ücretsiz olması ya da büyük bir mağaza indiriminin \
-başlaması gibi duyurular ise haberdir (true).
-2. "baslik": Doğal, akıcı bir Türkçe haber başlığı (en fazla 110 karakter). Birebir çeviri değil, \
-Türk okuru için yazılmış başlık. Oyun, şirket ve ürün adlarını çevirme.
-3. "ozet": 2-3 cümlelik Türkçe özet. SADECE verilen metindeki bilgileri kullan, bilgi uydurma. \
-Metin çok kısaysa başlıktan çıkarılabilecek kadarını yaz.
-4. "tweet": Aşağıdaki üsluba uygun Türkçe X gönderisi. En fazla 240 karakter. Link ekleme, \
-haberi aldığımız sitenin adını da yazma ("PC Gamer'a göre", "Kaynak: ..." gibi; sona otomatik eklenecek). Puan haberlerinde \
-Metacritic / OpenCritic adı geçebilir.
-5. "tekrar_id": Bu haber, "SON HABERLER" listesindeki ya da bu gruptaki daha önceki bir haberle \
-AYNI olayı anlatıyorsa onun id'si; değilse null. Aynı oyunla ilgili farklı gelişmeler tekrar değildir.
-6. "oyun": Haberin ana konusu olan TEK oyunun resmî İngilizce tam adı (ör. "Grand Theft Auto VI", "Street Fighter 6"). Kısaltma kullanma. Haber birden çok oyunla, bir şirketle ya da donanımla ilgiliyse veya emin değilsen boş metin ("") yaz.
-7. "fragman": Haberin asıl konusu bu oyunun YENİ yayınlanan bir fragmanı, tanıtım ya da oynanış videosuysa true; başka her durumda false.
+1. "tur": Yazının türü.
+- "haber": Yeni bir olay ya da bilgi var: duyuru, çıkış, güncelleme, satış/oyuncu rakamı, anlaşma, işten çıkarma, \
+ödül, rekor, sızıntı, ücretsiz oyun, büyük mağaza indirimi, inceleme ortalaması, bir yapımcının yeni ve somut bir \
+açıklaması. Konu video oyunları, oyun sektörü, konsollar, oyun donanımı, e-spor ya da oyundan uyarlanan dizi/film olmalı.
+- "gorus": Yeni olay yok: yazarın kişisel görüşü, köşe yazısı, tek bir sitenin ya da yazarın incelemesi, "yılın en iyi \
+oyunu bence", dilek listesi, sıralama listesi, nostalji ya da tarihçe yazısı, yeni bilgi vermeyen uzun röportaj.
+- "rehber": Nasıl yapılır, nerede bulunur, en iyi build, kod listesi, ipucu.
+- "alisveris": Hediye önerisi, ürün karşılaştırması, satın alma listesi, stok takibi, toplu indirim listesi, canlı blog.
+- "alakasiz": Oyunla ilgisi olmayan film, dizi, teknoloji, magazin, spor.
+"haber" değilse olay/baslik/ozet/tweet/oyun için boş metin, etiketler için boş liste yaz.
 
-oyun_haberi false ise baslik/ozet/tweet/oyun için boş metin ("") yazabilirsin.
+2. "olay": Yazmaya başlamadan önce kendine not: kim, ne yaptı, neden önemli? Tek düz cümle, sadece metinde yazanlar. \
+Başlık, özet ve tweet bu olayı anlatacak; yan ayrıntıları değil.
+
+3. "baslik": Doğal bir Türkçe haber başlığı, en fazla 110 karakter. Yalnızca ilk kelime ve özel adlar büyük harfle başlar.
+
+4. "ozet": 2-3 cümlelik Türkçe özet.
+
+5. "tweet": X gönderisi. 1-2 kısa cümle, en fazla 200 karakter. Hashtag, link ve haberi aldığımız sitenin adını \
+yazma; bunlar sonradan eklenir. İnceleme ortalamalarında Metacritic / OpenCritic adı geçebilir.
+
+6. "etiketler": En fazla 2 etiket, # işareti olmadan: oyunun ya da serinin adı, gerekirse şirket/platform. \
+"oyun", "gaming", "indie" gibi genel etiket verme.
+
+7. "tekrar_id": Bu haber, "SON HABERLER" listesindeki ya da bu gruptaki daha önceki bir haberle AYNI olayı \
+anlatıyorsa onun id'si; değilse null. Aynı oyunla ilgili farklı gelişmeler tekrar değildir.
+
+8. "oyun": Haberin ana konusu olan TEK oyunun resmî İngilizce tam adı (ör. "Grand Theft Auto VI"). Kısaltma kullanma. \
+Haber birden çok oyunla, bir şirketle ya da donanımla ilgiliyse veya emin değilsen "".
+
+9. "fragman": Haberin asıl konusu bu oyunun YENİ yayınlanan bir fragmanı, tanıtım ya da oynanış videosuysa true; yoksa false.
+
+CÜMLELER MANTIKLI OLSUN:
+- Önce haberin kendisini söyle. Gönderiyi tek başına okuyan biri kimin ne yaptığını hemen anlamalı.
+- Her cümle bir bilgi versin ve öncekiyle bağlantılı olsun. İki ayrı konuyu tek gönderiye sıkıştırma; ikinci bilgi \
+ilkini açıklamıyorsa yazma.
+- Bir kişiyi ilk anışında kim olduğunu söyle ("The Witcher 4'ün anlatı direktörü Philipp Weber"). Sadece soyadıyla \
+ya da "yazar", "bir analist" diye başlama. Kişi tanınmıyorsa adını yazmayıp görevini yaz.
+- Kelime kelime çeviri yapma; olayı anla, bir Türk oyuncu arkadaşına nasıl anlatırsa öyle kur. Deyim, espri ve \
+benzetmeleri çevirme, demek istediğini yaz.
+- İngilizce kelimeyi Türkçesi varken bırakma: creative director = yaratıcı yönetmen, narrative director = anlatı \
+direktörü, takeover = etkinlik, studio head = stüdyo başkanı. Oyuncuların zaten kullandığı demo, mod, DLC, battle pass, \
+speedrun gibi kelimeler kalabilir. Yalnızca o oyunu oynayanların bileceği bir terimi bir iki kelimeyle açıkla.
+- Oyun, şirket ve karakter adlarını çevirme, Türkçe çoğul ekiyle bozma.
+- Yalnızca metinde yazanı yaz. Tahmin ekleme; iddiayı kesinmiş, planı olmuş gibi gösterme. Sayı, tarih ve kimin \
+söylediği metinle aynı olsun. GMT/ET/PT saatlerini Türkiye saatine (UTC+3) çevir, emin değilsen saati yazma.
+- Bilgi bittiğinde cümle de bitsin. Boş kapanış ekleme: "merak konusu", "göreceğiz", "bizi bekliyor", "kaçırmayın", \
+"dikkat çekiyor", "ilginç bir hikâye", "henüz pek bir şey bilinmiyor".
+
+KÖTÜ -> İYİ ÖRNEKLER:
+- KÖTÜ: "Halo dizisi ve Warcraft filmi olmayınca Xbox sıra değiştirdi." (neyin sırası belli değil)
+  İYİ: "Xbox, ilk Halo sinema filmini ve bir Warcraft dizisini duyurdu. Warcraft'ı Fallout dizisinin yapımcıları hazırlıyor."
+- KÖTÜ: "Weber'e göre The Witcher 4'ün yan görevleri Witcher 3 kadar güçlü olacak. Soruşturmaların yorumu görevin sonucunu etkileyecek."
+  İYİ: "The Witcher 4'te yan görevlerin sonucu, ipuçlarını nasıl yorumladığınıza göre değişecek."
+- KÖTÜ: "Saros ekibi, zorluk ile erişilebilirliği dengelemek için Carcosan Modifiers sistemini anlattı." (bu bir "gorus" yazısıdır)
+- KÖTÜ: "The Rock ve Jack Black, Roblox ve Fortnite'a Brainrot olarak giriyor."
+  İYİ: "Yeni Jumanji filminin karakterleri Roblox ve Fortnite'a geliyor. The Rock ve Jack Black'i Steal a Brainrot'ta toplayabileceksiniz."
 
 X ÜSLUBU:
 {uslup}
 
-ÇIKTI: Sadece geçerli JSON döndür, başka hiçbir şey yazma:
-{{"sonuclar": [{{"id": 1, "oyun_haberi": true, "baslik": "...", "ozet": "...", "tweet": "...", "tekrar_id": null, "oyun": "...", "fragman": false}}]}}"""
+Göndermeden önce her tweet'i haberi hiç bilmeyen biri gibi bir kez oku. Anlaşılmıyorsa, cümleler birbirine \
+bağlanmıyorsa ya da metinde olmayan bir şey diyorsa yeniden yaz."""
 
 
 # Claude'un yanıtı bu şemaya uymak ZORUNDA (structured outputs): bozuk/yarım JSON gelmez.
@@ -51,16 +85,18 @@ SEMA = {
                 "type": "object",
                 "properties": {
                     "id": {"type": "integer"},
-                    "oyun_haberi": {"type": "boolean"},
+                    "tur": {"type": "string", "enum": ["haber", "gorus", "rehber", "alisveris", "alakasiz"]},
+                    "olay": {"type": "string"},
                     "baslik": {"type": "string"},
                     "ozet": {"type": "string"},
                     "tweet": {"type": "string"},
+                    "etiketler": {"type": "array", "items": {"type": "string"}},
                     "tekrar_id": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
                     "oyun": {"type": "string"},
                     "fragman": {"type": "boolean"},
                 },
-                "required": ["id", "oyun_haberi", "baslik", "ozet", "tweet", "tekrar_id", "oyun",
-                             "fragman"],
+                "required": ["id", "tur", "olay", "baslik", "ozet", "tweet", "etiketler", "tekrar_id",
+                             "oyun", "fragman"],
                 "additionalProperties": False,
             },
         },
@@ -99,6 +135,36 @@ def json_coz(metin: str) -> list[dict]:
     return sonuclar
 
 
+GENEL_ETIKETLER = {"oyun", "oyunlar", "oyunhaberleri", "haber", "gaming", "games", "game", "pcgaming", "indie", "indiegame"}
+EN_UZUN_TWEET = 250     # sona eklenen "(📰 Kaynak)" ile birlikte X'in 280 sınırını aşmasın
+
+
+def x_uzunlugu(metin: str) -> int:
+    """X'in sayımı: emoji ve benzeri karakterler 2, Türkçe harfler 1 sayılır."""
+    return sum(1 if ord(c) < 0x1100 or 0x2010 <= ord(c) <= 0x201F else 2 for c in metin)
+
+
+def tweet_hazirla(tweet: str, etiketler: list[str]) -> str:
+    """Etiketleri geçerli hâle getirip ekler ("id Software" -> #idSoftware) ve uzunluğu sınırlar."""
+    tweet = re.sub(r"\s*#\w[\w-]*", "", tweet or "").strip()
+    while x_uzunlugu(tweet) > EN_UZUN_TWEET:
+        cumleler = re.split(r"(?<=[.!?])\s+", tweet)
+        if len(cumleler) > 1:
+            tweet = " ".join(cumleler[:-1])
+        else:
+            tweet = tweet[:EN_UZUN_TWEET - 30].rsplit(" ", 1)[0].rstrip(",;: ") + "…"
+    eklenen: list[str] = []
+    for e in etiketler or []:
+        e = re.sub(r"\W", "", str(e))
+        if not e or e.isdigit() or len(e) > 30 or e.lower() in GENEL_ETIKETLER:
+            continue
+        if e.lower() in (x.lower() for x in eklenen) or len(eklenen) == 2:
+            continue
+        if x_uzunlugu(" ".join([tweet, *("#" + x for x in eklenen), "#" + e])) <= EN_UZUN_TWEET:
+            eklenen.append(e)
+    return " ".join([tweet, *("#" + x for x in eklenen)]).strip()
+
+
 def grup_isle(haberler: list[dict], son_haberler: list[dict], model: str, uslup: str) -> dict[int, dict]:
     """haberler: [{id, kaynak, baslik, metin}], son_haberler: [{id, baslik}] → {id: sonuç}"""
     istemci = _istemci()
@@ -113,10 +179,10 @@ def grup_isle(haberler: list[dict], son_haberler: list[dict], model: str, uslup:
         try:
             yanit = istemci.messages.create(
                 model=model,
-                # Haiku 5.5 yanıttan önce "düşünür" ve bu da max_tokens'tan yer; düşük efor +
-                # geniş sınır ile 8 haberlik yanıt yarıda kesilmez.
+                # Haiku 5.5 yanıttan önce "düşünür" ve bu da max_tokens'tan yer; geniş sınır ve küçük
+                # gruplarla yanıt yarıda kesilmez. Orta efor: düşük eforda cümleler özensiz kalıyordu.
                 max_tokens=16000,
-                output_config={"effort": "low",
+                output_config={"effort": "medium",
                                "format": {"type": "json_schema", "schema": SEMA}},
                 system=SISTEM.format(uslup=uslup.strip()),
                 messages=[{"role": "user", "content": icerik}],
@@ -125,6 +191,13 @@ def grup_isle(haberler: list[dict], son_haberler: list[dict], model: str, uslup:
                 raise ValueError("Yanıt uzunluk sınırına takılıp yarıda kesildi")
             metin = "".join(b.text for b in yanit.content if getattr(b, "type", "") == "text")
             sonuclar = json_coz(metin)
+            for s in sonuclar:
+                s["oyun_haberi"] = s.get("tur") == "haber" and bool((s.get("tweet") or "").strip())
+                s["tweet"] = tweet_hazirla(s.get("tweet", ""), s.get("etiketler") or [])
+            kullanim = getattr(yanit, "usage", None)
+            if kullanim:
+                log.info("Claude: %d haber, %s giriş + %s çıkış token", len(haberler),
+                         kullanim.input_tokens, kullanim.output_tokens)
             return {int(s["id"]): s for s in sonuclar if "id" in s}
         except (ValueError, json.JSONDecodeError, KeyError) as e:
             son_hata = e
@@ -149,6 +222,16 @@ kişinin kendi deneyimini ve fikrini sorsun. Herkesin bir cevabı olsun.
 itiraf, tek kelimelik cevap isteyen sorular, bu akşam ne oynandığı.
 - Soru görseldeki oyunla ilgili olabilir ya da genel olabilir.
 - "ÖNCEKİ SORULAR"a benzeyen bir soru yazma.
+
+MANTIKLI OLSUN:
+- Tek bir şey sor. İki ayrı düşünceyi birleştirme. "Yoksa"yı sadece gerçekten birbirinin karşıtı iki kısa seçenek \
+arasında kullan ("Hikâye mi, çok oyunculu mu?").
+- Oyunu hiç oynamamış biri de soruyu anlasın. Oyunun ne olduğundan emin değilsen adını anmadan genel bir soru sor.
+- Yazdığın soruyu yüksek sesle oku: gerçek biri arkadaşına böyle sorar mıydı? Sormazsa yeniden yaz.
+- KÖTÜ: "Dota 2'de ilk maçınızı hatırlıyor musunuz, yoksa hâlâ kaybettiğiniz o gece mi aklınızda?" (iki alakasız parça)
+  İYİ: "Dota 2'de ilk maçınızı hatırlıyor musunuz?"
+- KÖTÜ: "s&box'ı ilk açtığınızda ne yapmak istediniz?" (çoğu kişi bilmiyor, doğal değil)
+  İYİ: "Kendi oyununuzu yapsanız türü ne olurdu?"
 
 YAPAY ZEKÂ GİBİ DURMASIN, bunları KULLANMA:
 - "Hadi", "Haydi", "Merak ediyoruz", "Sizce", "Yorumlarda buluşalım", "Paylaşın", "Gelin"
@@ -196,6 +279,8 @@ hafta sonu gibi herkesin yaşadığı küçük bir sabah hâli.
 - Günü her seferinde anma; anarsan doğru gün olsun.
 - Görseldeki oyuna ancak doğal duruyorsa değin. Oyun hakkında emin olmadığın bir bilgi yazma.
 - "ÖNCEKİ SABAHLAR"a benzeyen bir metin yazma.
+- Cümleler birbirine bağlansın ve gerçek birinin ağzından çıkacak kadar doğal olsun. Zekice olmaya çalışma; \
+emin değilsen düz ve sade yaz.
 
 YAPAY ZEKÂ GİBİ DURMASIN, bunları KULLANMA:
 - "Yeni bir gün, yeni maceralar", "Güne ... ile başlayın", "Harika bir gün dileriz" gibi kalıplar
@@ -227,8 +312,8 @@ def _kisa_gonderi(sistem: str, icerik: str, model: str) -> str:
     try:
         yanit = istemci.messages.create(
             model=model,
-            max_tokens=4000,
-            output_config={"effort": "low",
+            max_tokens=8000,
+            output_config={"effort": "medium",
                            "format": {"type": "json_schema", "schema": ETKILESIM_SEMA}},
             system=sistem,
             messages=[{"role": "user", "content": icerik}],

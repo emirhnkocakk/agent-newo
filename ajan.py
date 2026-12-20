@@ -11,12 +11,14 @@ Kullanım:
     python ajan.py test-telegram    Telegram'a deneme mesajı gönderir
     python ajan.py test-eposta      Deneme raporu e-postası gönderir
     python ajan.py test-etkilesim   Şimdi bir etkileşim (soru) gönderisi hazırlayıp Telegram'a yollar
+    python ajan.py test-yazim       Son haberleri yeniden yazdırıp eskisiyle karşılaştırır (bir şey göndermez)
     python ajan.py test-gunaydin    Şimdi bir günaydın gönderisi hazırlayıp Telegram'a yollar
     python ajan.py test-fragman     Popüler bir oyunun fragmanını deneme olarak Telegram'a yollar
     python ajan.py telegram-kimlik  Telegram sohbet kimliğinizi (CHAT_ID) bulur
 """
 from __future__ import annotations
 
+import re
 import socket
 import sys
 import tempfile
@@ -87,10 +89,36 @@ def _yz_uyarisi(con, metin: str) -> None:
         tg.sistem_uyarisi(metin)
 
 
+PUAN_EN_ESKI_GUN = 21       # bundan önce çıkmış oyunun puanı haber değildir
+PUAN_EN_AZ_INCELEME = 4     # bir iki incelemeyle "eleştirmenler beğendi" denmesin
+
+
+def _puan_haberi(con, r) -> dict | None:
+    """OpenCritic/Metacritic kaydı haber değeri taşıyorsa Claude'a verilecek girdi, yoksa None."""
+    try:
+        b = kyn.puan_bilgisi(r["url"])
+    except Exception as e:
+        log.info("Puan sayfası okunamadı, sonraki turda denenecek (%s): %s", r["url"], e)
+        return None
+    if b["tarih"] is None or simdi() - b["tarih"] > timedelta(days=PUAN_EN_ESKI_GUN):
+        con.execute("UPDATE haberler SET durum='elendi' WHERE id=?", (r["id"],))
+        return None
+    if b["puan"] is None or b["inceleme"] < PUAN_EN_AZ_INCELEME:
+        # Puan henüz oturmadı: kayıt silinir ki oyun hâlâ ana sayfadayken sonraki taramalarda yeniden bakılsın
+        con.execute("DELETE FROM haberler WHERE id=?", (r["id"],))
+        return None
+    ad = re.sub(r"^(\?|\d{1,3})\s+|\s+[A-Z][a-z]{2} \d{1,2}$|\s+\d{1,3}\s+[A-Z][\w ]+$", "", r["baslik_orj"])
+    return {"id": r["id"], "kaynak": r["kaynak"],
+            "baslik": f"{ad}: {r['kaynak']} ortalaması {b['puan']}/100 ({b['inceleme']} inceleme)",
+            "metin": f"Oyunun çıkış tarihi: {tr_tarih(b['tarih'], saatli=False)}. {r['kaynak']} ortalaması: {b['puan']}/100, "
+                     f"{b['inceleme']} eleştirmen incelemesi. Gönderide puanı mutlaka yaz.\n\n"
+                     f"{kyn.makale_metni(r['url'])}"}
+
+
 def bekleyenleri_isle(con, ayar) -> int:
     yz_ayar = ayar.get("yapay_zeka", {})
     model = yz_ayar.get("model", "claude-haiku-5-5")
-    boyut = int(yz_ayar.get("grup_boyutu", 8))
+    boyut = int(yz_ayar.get("grup_boyutu", 5))
     uslup = ayar.get("tweet_uslubu", "")
 
     # Uzun süre işlenemeyen haberler (ör. API anahtarı yokken ya da kredi bitmişken birikenler)
@@ -117,8 +145,17 @@ def bekleyenleri_isle(con, ayar) -> int:
         grup = bekleyen[i:i + boyut]
         girdi = []
         for r in grup:
+            if r["kaynak"] in kyn.PUAN_SITELERI:
+                puan = _puan_haberi(con, r)
+                if puan:
+                    girdi.append(puan)
+                continue
             metin = kyn.makale_metni(r["url"]) or r["aciklama_orj"] or ""
             girdi.append({"id": r["id"], "kaynak": r["kaynak"], "baslik": r["baslik_orj"], "metin": metin})
+        con.commit()
+        if not girdi:
+            continue
+        grup = [r for r in grup if r["id"] in {g["id"] for g in girdi}]
 
         son = con.execute(
             "SELECT id, baslik FROM haberler WHERE durum='islendi' AND bulunma>=? ORDER BY id DESC LIMIT 150",
@@ -493,6 +530,34 @@ def test_yapay_zeka(ayar) -> None:
               f"Oyun     : {s.get('oyun') or '-'}\nGörsel   : {gorsel.haber_gorseli(s.get('oyun')) or '(yok)'}")
 
 
+def test_yazim(ayar, adet: int = 18) -> None:
+    """Son gönderilen haberleri yeniden yazdırıp eskisiyle yan yana gösterir. Telegram'a bir şey gitmez."""
+    satirlar = db().execute(
+        "SELECT * FROM haberler WHERE durum='islendi' AND kaynak NOT IN ('OpenCritic','Metacritic') "
+        "ORDER BY id DESC LIMIT ?", (adet,)).fetchall()
+    boyut = int(ayar["yapay_zeka"].get("grup_boyutu", 5))
+    model = ayar["yapay_zeka"]["model"]
+    for i in range(0, len(satirlar), boyut):
+        grup = satirlar[i:i + boyut]
+        girdi = [{"id": r["id"], "kaynak": r["kaynak"], "baslik": r["baslik_orj"],
+                  "metin": kyn.makale_metni(r["url"]) or r["aciklama_orj"] or ""} for r in grup]
+        sonuc = yz.grup_isle(girdi, [], model, ayar.get("tweet_uslubu", ""))
+        for r in grup:
+            s = sonuc.get(r["id"], {})
+            print(f"\n[{r['kaynak']}] {r['baslik_orj']}\n  ESKİ : {r['tweet']}")
+            print(f"  YENİ : {s['tweet']}\n  BAŞLIK: {s['baslik']}\n  ÖZET : {s['ozet']}" if s.get("oyun_haberi")
+                  else f"  YENİ : gönderilmez (tür: {s.get('tur', 'yanıt yok')})")
+    print("\n--- Örnek sorular ve günaydınlar")
+    sorular: list[str] = []
+    for oyun in ("Counter-Strike 2", "s&box", "Baldur's Gate 3", "Dota 2"):
+        sorular.append(yz.etkilesim_sorusu(oyun, sorular, model, ayar["etkilesim"].get("uslup", "")))
+        print(f"  Soru ({oyun}): {sorular[-1]}")
+    selamlar: list[str] = []
+    for oyun, gun in (("Firewatch", "Pazartesi"), ("Stardew Valley", "Cuma"), ("ABZU", "Pazar")):
+        selamlar.append(yz.gunaydin_metni(oyun, gun, selamlar, model, ayar["gunaydin"].get("uslup", "")))
+        print(f"  Günaydın ({oyun}, {gun}): {selamlar[-1]}")
+
+
 # ====================================================================== Windows: menü ve otomatik başlatma
 
 ARKAPLAN_EXE = "OyunHaberAjani_arkaplan.exe"
@@ -636,6 +701,8 @@ def komutu_calistir(komut: str) -> None:
         test_kaynaklar(ayar)
     elif komut == "test-yapay-zeka":
         test_yapay_zeka(ayar)
+    elif komut == "test-yazim":
+        test_yazim(ayar)
     elif komut == "test-fragman":
         test_fragman(ayar)
     elif komut == "test-gunaydin":
